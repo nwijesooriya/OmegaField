@@ -1,17 +1,35 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { users } from "../data/users";
+import {
+  createUser,
+  findUserById,
+  findUserByIdentifier,
+  isDuplicateUserError,
+  toPublicUser,
+} from "../data/users";
 import { env } from "../config/env";
 
 export const signup = async (req: Request, res: Response): Promise<void> => {
   try {
     const { username, email, password, confirmPassword } = req.body;
 
-    if (!username || !email || !password || !confirmPassword) {
+    if (
+      typeof username !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      typeof confirmPassword !== "string" ||
+      !username.trim() ||
+      !email.trim() ||
+      !password ||
+      !confirmPassword
+    ) {
       res.status(400).json({ error: "All fields are required" });
       return;
     }
+
+    const normalizedUsername = username.trim();
+    const normalizedEmail = email.trim().toLowerCase();
 
     if (password !== confirmPassword) {
       res.status(400).json({ error: "Passwords do not match" });
@@ -24,32 +42,34 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(normalizedEmail)) {
       res.status(400).json({ error: "Invalid email format" });
       return;
     }
 
-    const existingUser = users.find((u) => u.email === email);
+    const existingUser =
+      (await findUserByIdentifier(normalizedEmail)) ??
+      (await findUserByIdentifier(normalizedUsername));
     if (existingUser) {
-      res.status(400).json({ error: "Email already in use" });
+      res.status(409).json({ error: "Email or username already in use" });
       return;
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
-
-    const newUser = {
-      id: Date.now().toString(),
-      username,
-      email,
+    const passwordHash = await bcrypt.hash(password, 10);
+    await createUser({
+      username: normalizedUsername,
+      email: normalizedEmail,
       passwordHash,
-      role: "USER" as const,
-    };
-
-    users.push(newUser);
+      role: "USER",
+    });
 
     res.status(201).json({ message: "User created successfully" });
   } catch (error) {
+    if (isDuplicateUserError(error)) {
+      res.status(409).json({ error: "Email or username already in use" });
+      return;
+    }
+
     console.error("Signup error:", error);
     res.status(500).json({ error: "Internal server error" });
   }
@@ -57,14 +77,16 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
 
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { email, password } = req.body;
+    const identifier =
+      typeof req.body.identifier === "string" ? req.body.identifier : req.body.email;
+    const { password } = req.body;
 
-    if (!email || !password) {
-      res.status(400).json({ error: "Email and password are required" });
+    if (typeof identifier !== "string" || !identifier.trim() || typeof password !== "string" || !password) {
+      res.status(400).json({ error: "Email or username and password are required" });
       return;
     }
 
-    const user = users.find((u) => u.email === email);
+    const user = await findUserByIdentifier(identifier);
     if (!user) {
       res.status(401).json({ error: "Invalid credentials" });
       return;
@@ -77,7 +99,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     }
 
     const payload = {
-      id: user.id,
+      id: user._id.toHexString(),
       username: user.username,
       email: user.email,
       role: user.role,
@@ -87,12 +109,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
     res.status(200).json({
       token,
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-      },
+      user: toPublicUser(user),
     });
   } catch (error) {
     console.error("Login error:", error);
@@ -116,19 +133,14 @@ export const getProfile = async (req: Request, res: Response): Promise<void> => 
       return;
     }
 
-    const user = users.find((u) => u.id === userId);
+    const user = await findUserById(userId);
 
     if (!user) {
       res.status(404).json({ error: "User not found" });
       return;
     }
 
-    res.status(200).json({
-      id: user.id,
-      username: user.username,
-      email: user.email,
-      role: user.role,
-    });
+    res.status(200).json(toPublicUser(user));
   } catch (error) {
     console.error("Get profile error:", error);
     res.status(500).json({ error: "Internal server error" });

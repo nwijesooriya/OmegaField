@@ -1,12 +1,14 @@
 export type Role = "ADMIN" | "USER";
 
 export interface LoginRequest {
-  email: string;
+  identifier: string;
   password: string;
 }
 
-export interface SignupRequest extends LoginRequest {
+export interface SignupRequest {
   username: string;
+  email: string;
+  password: string;
   confirmPassword: string;
 }
 

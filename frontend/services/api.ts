@@ -1,8 +1,14 @@
 import axios from "axios";
 
+const backendOrigin =
+  process.env.NEXT_PUBLIC_API_URL ??
+  (typeof window === "undefined"
+    ? "http://localhost:5000"
+    : `${window.location.protocol}//${window.location.hostname}:5000`);
+
 // Create an Axios instance
 const api = axios.create({
-  baseURL: `${(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "")}/api`,
+  baseURL: `${backendOrigin.replace(/\/$/, "")}/api`,
   headers: {
     "Content-Type": "application/json",
   },

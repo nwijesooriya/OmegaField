@@ -84,8 +84,13 @@ export default function SignupPage() {
         router.push("/login");
       }, 1000);
     } catch (err: unknown) {
-      const message =
-        (isAxiosError<{ error: string }>(err) && err.response?.data?.error) || "Registration failed. Please try again.";
+      const message = isAxiosError<{ error?: string; message?: string }>(err)
+        ? err.response?.data?.error ??
+          err.response?.data?.message ??
+          (err.response
+            ? `Registration request failed (HTTP ${err.response.status}).`
+            : "Cannot reach the backend. Check that it is running and its port is configured correctly.")
+        : "Registration failed. Please try again.";
       setGlobalError(message);
     } finally {
       setLoading(false);

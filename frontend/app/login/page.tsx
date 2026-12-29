@@ -4,7 +4,7 @@ import { useState } from "react";
 import { isAxiosError } from "axios";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Mail } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { AuthLayout } from "../../components/auth/AuthLayout";
 import { AuthCard } from "../../components/auth/AuthCard";
 import { InputField } from "../../components/auth/InputField";
@@ -15,7 +15,7 @@ import { useAuth } from "../../hooks/useAuth";
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -26,22 +26,27 @@ export default function LoginPage() {
     setError("");
     setSuccess(false);
 
-    if (!email || !password) {
-      setError("Please enter both email and password.");
+    if (!identifier || !password) {
+      setError("Please enter your email/username and password.");
       return;
     }
 
     setLoading(true);
 
     try {
-      await login({ email, password });
+      await login({ identifier, password });
       setSuccess(true);
       setTimeout(() => {
         router.push("/profile");
       }, 500);
     } catch (err: unknown) {
-      const message =
-        (isAxiosError<{ error: string }>(err) && err.response?.data?.error) || "Invalid email or password.";
+      const message = isAxiosError<{ error?: string; message?: string }>(err)
+        ? err.response?.data?.error ??
+          err.response?.data?.message ??
+          (err.response
+            ? `Login request failed (HTTP ${err.response.status}).`
+            : "Cannot reach the backend. Check that it is running and its port is configured correctly.")
+        : "Invalid email/username or password.";
       setError(message);
     } finally {
       setLoading(false);
@@ -75,12 +80,12 @@ export default function LoginPage() {
 
         <form className="space-y-6" onSubmit={handleSubmit}>
           <InputField
-            label="Email Address"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="john@example.com"
-            icon={<Mail className="h-5 w-5" />}
+            label="Email or Username"
+            type="text"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            placeholder="john@example.com or admin"
+            icon={<UserRound className="h-5 w-5" />}
           />
 
           <PasswordField
