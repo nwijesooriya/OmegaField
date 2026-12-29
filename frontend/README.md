@@ -6,7 +6,7 @@ Next.js App Router, TypeScript and Tailwind CSS. Routes live in `app/` (this che
 
 1. Install existing dependencies with `npm install` if needed.
 2. Copy `.env.example` to `.env.local`.
-3. Set `NEXT_PUBLIC_API_URL` to the backend origin, without `/api`, matching `PORT` in `../backend/.env`. The default is `http://localhost:4000`; use `http://localhost:5000` if the backend runs on port 5000.
+3. Set `NEXT_PUBLIC_API_URL` to the backend origin, without `/api`, matching `PORT` in `../backend/.env`. The default is `http://localhost:5000`.
 4. Run the backend using `npm run build` then `npm start` from `../backend`.
 5. Run `npm run dev` here and open the URL printed by Next.js.
 
@@ -34,7 +34,7 @@ Advertisement examples live in `lib/mock-ads.ts`. Their types support image, tar
 
 Existing Navbar, Header, Footer, NewsCard, FeaturedCard, HeroGrid, Sidebar, Container and SectionTitle components are reused. PublicShell shares page chrome without changing auth layouts.
 
-Authentication continues to use the existing Express JWT/bcrypt endpoints. Accounts remain in memory and reset when the backend restarts. Gender and date of birth collected by the existing registration UI are not currently stored. Password recovery and Remember me are not connected. Dashboard statistics are backend placeholders.
+Authentication uses the Express JWT/bcrypt endpoints and stores accounts in MongoDB. In development, the default admin is `admin@sportsnews.local` (or username `admin`) with password `admin123`; production must configure `ADMIN_EMAIL` and `ADMIN_PASSWORD` to bootstrap an admin. Gender and date of birth collected by the existing registration UI are not currently stored. Password recovery and Remember me are not connected. Dashboard statistics are backend placeholders.
 
 ## Checks
 
@@ -42,6 +42,6 @@ Authentication continues to use the existing Express JWT/bcrypt endpoints. Accou
 - `npm run build` (includes TypeScript checking)
 - `npm start` for the production server
 
-Google Fonts are fetched by the existing `next/font` configuration during builds, so network access may be required. No MongoDB, live scores, comments, paywalls or advanced ad systems have been added.
+Google Fonts are fetched by the existing `next/font` configuration during builds, so network access may be required. MongoDB is used for authentication accounts; live scores, comments, paywalls and advanced ad systems have not been added.
 
 Local environment files, build output and QA artifacts are ignored by Git; only environment examples should be committed.
