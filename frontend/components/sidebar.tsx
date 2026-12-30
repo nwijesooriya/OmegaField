@@ -3,10 +3,12 @@ import { articleHref, categoryFor } from "@/lib/categories";
 import type { Advertisement, NewsArticle, AdPlacement } from "@/types/news";
 import { cn } from "@/lib/utils";
 import { AdvertisementSlot } from "./advertisement-slot";
+import { getActiveAdvertisements } from "@/lib/api";
 
-export function Sidebar({ trendingArticles, mostReadArticles = [], className, advertisement }: {
+export async function Sidebar({ trendingArticles, mostReadArticles = [], className, placement = "homepage-sidebar", advertisement }: {
   trendingArticles: NewsArticle[]; mostReadArticles?: NewsArticle[]; className?: string; placement?: AdPlacement; advertisement?: Advertisement;
 }) {
+  const [loadedAdvertisement] = advertisement ? [] : await getActiveAdvertisements(placement);
   return <aside className={cn("space-y-6", className)}>
     {[{ title: "Top Headlines", articles: trendingArticles }, { title: "Editor's Picks", articles: mostReadArticles }].filter((section) => section.articles.length).map((section) =>
       <section key={section.title} className="rounded-lg border border-slate-200 bg-white p-5">
@@ -21,6 +23,6 @@ export function Sidebar({ trendingArticles, mostReadArticles = [], className, ad
         </ol>
       </section>
     )}
-    <AdvertisementSlot advertisement={advertisement} />
+    <AdvertisementSlot advertisement={advertisement ?? loadedAdvertisement} />
   </aside>;
 }

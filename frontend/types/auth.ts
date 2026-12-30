@@ -15,8 +15,10 @@ export interface SignupRequest {
 export interface User {
   id: string;
   username: string;
+  fullName?: string;
   email: string;
   role: Role;
+  mustChangePassword?: boolean;
 }
 
 export interface AuthResponse {

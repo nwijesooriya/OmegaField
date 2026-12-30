@@ -9,7 +9,11 @@ export const categories: Category[] = [
 ];
 
 export function categoryFor(article: NewsArticle): Category {
-  return categories.find((category) => category.name === article.category) ?? categories[4];
+  return categories.find((category) => category.name === article.category) ?? {
+    name: article.category,
+    slug: article.categorySlug ?? article.category.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+    description: `The latest ${article.category} coverage from Fieldline Sports.`,
+  };
 }
 
 export function articleSlug(article: NewsArticle): string {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, categoryFor } from "@/lib/categories";
 import { getPublishedArticles } from "@/lib/news";
+import { getNewsCategories } from "@/lib/api";
 import { parsePage } from "@/lib/utils";
 import { Container } from "@/components/container";
 import { FeaturedCard } from "@/components/featured-card";
@@ -21,16 +22,26 @@ type Props = { params: Promise<{ category: string }>; searchParams: Promise<{ pa
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category: slug } = await params;
-  const category = categories.find((item) => item.slug === slug);
+  const loadedCategories = await getNewsCategories().catch((error) => {
+    console.error("Unable to load category metadata", error);
+    return [];
+  });
+  const category = [...loadedCategories, ...categories].find((item) => item.slug === slug);
   return { title: `${category?.name ?? information[slug]?.title ?? "Not found"} | Fieldline Sports`, description: category?.description };
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { category: slug } = await params;
-  const category = categories.find((item) => item.slug === slug);
+  const [loadedCategories, articles] = await Promise.all([
+    getNewsCategories().catch((error) => {
+      console.error("Unable to load public categories", error);
+      return [];
+    }),
+    getPublishedArticles(),
+  ]);
+  const category = [...loadedCategories, ...categories].find((item) => item.slug === slug);
   const info = Object.hasOwn(information, slug) ? information[slug] : undefined;
   if (!category && !info) notFound();
-  const articles = await getPublishedArticles();
   if (info) return <PublicShell articles={articles}><Container className="py-12"><article className="mx-auto max-w-2xl rounded-lg border border-slate-200 bg-white p-6 sm:p-10"><h1 className="text-3xl font-bold">{info.title}</h1><p className="mt-6 text-base leading-8 text-slate-600">{info.text}</p><Link href="/" className="mt-8 inline-block text-sm font-semibold text-red-700 hover:underline">Back to the news →</Link></article></Container></PublicShell>;
   const stories = articles.filter((article) => categoryFor(article).slug === slug);
   const page = parsePage((await searchParams).page);

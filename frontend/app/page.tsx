@@ -6,14 +6,22 @@ import { AdvertisementSlot } from "@/components/advertisement-slot";
 import { categories, categoryFor, formatDate } from "@/lib/categories";
 import { getPublishedArticles } from "@/lib/news";
 import { buildHeroSlots } from "@/lib/hero-layouts";
-import { getActiveAdvertisements } from "@/lib/api";
+import { getActiveAdvertisements, getNewsCategories } from "@/lib/api";
 
 export default async function Home() {
-  const articles = await getPublishedArticles();
-  const [homepageAdvertisement] = await getActiveAdvertisements("homepage-banner");
+  const [articles, homepageAdvertisements, loadedCategories] = await Promise.all([
+    getPublishedArticles(),
+    getActiveAdvertisements("homepage-banner"),
+    getNewsCategories().catch((error) => {
+      console.error("Unable to load public categories", error);
+      return [];
+    }),
+  ]);
+  const homepageAdvertisement = homepageAdvertisements[0];
+  const visibleCategories = loadedCategories.length ? loadedCategories : categories;
   const featured = [...articles.filter((article) => article.featured), ...articles.filter((article) => !article.featured)];
   const lead = featured[0];
-  const heroArticles = lead ? [lead, ...categories
+  const heroArticles = lead ? [lead, ...visibleCategories
     .filter((category) => category.slug !== categoryFor(lead).slug)
     .flatMap((category) => {
       const article = articles.find((item) => categoryFor(item).slug === category.slug);
@@ -30,7 +38,7 @@ export default async function Home() {
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[160px_minmax(0,1fr)_260px]">
         <aside className="hidden space-y-8 xl:block">
-          <section><h2 className="mb-4 border-b border-slate-300 pb-3 text-xs font-bold uppercase tracking-widest">Explore sports</h2><div className="space-y-1">{categories.map((category, index) => <Link key={category.slug} href={"/" + category.slug} className="flex items-center gap-3 rounded-md px-2 py-3 text-sm font-semibold text-slate-600 hover:bg-white hover:text-red-700"><span className="text-[10px] text-slate-400">0{index + 1}</span>{category.name}</Link>)}</div></section>
+          <section><h2 className="mb-4 border-b border-slate-300 pb-3 text-xs font-bold uppercase tracking-widest">Explore sports</h2><div className="space-y-1">{visibleCategories.map((category, index) => <Link key={category.slug} href={"/" + category.slug} className="flex items-center gap-3 rounded-md px-2 py-3 text-sm font-semibold text-slate-600 hover:bg-white hover:text-red-700"><span className="text-[10px] text-slate-400">{String(index + 1).padStart(2, "0")}</span>{category.name}</Link>)}</div></section>
           <section className="border-t border-slate-300 pt-5"><p className="text-xs font-bold uppercase tracking-wider">Beyond the headline</p><p className="mt-3 text-sm leading-6 text-slate-500">The people, places and moments that make sport matter.</p><Link href="/other-sports" className="mt-4 inline-block text-xs font-semibold text-red-700 hover:underline">Discover more →</Link></section>
         </aside>
         <div className="min-w-0 space-y-8">
@@ -44,7 +52,7 @@ export default async function Home() {
         <Sidebar trendingArticles={articles.slice(0, 5)} mostReadArticles={featured.slice(4, 7)} />
       </div>
       <div className="mt-9"><AdvertisementSlot advertisement={homepageAdvertisement} /></div>
-      <div className="mt-9 space-y-9">{categories.map((category) => <CategorySection key={category.slug} category={category} articles={articles} />)}</div>
+      <div className="mt-9 space-y-9">{visibleCategories.map((category) => <CategorySection key={category.slug} category={category} articles={articles} />)}</div>
       <section className="mt-9 flex flex-wrap items-center justify-between gap-4 border-y border-slate-300 py-6"><div><h2 className="font-bold">Stay close to the stories you love.</h2><p className="mt-1 text-sm text-slate-600">Join the Fieldline Sports community.</p></div><Link href="/register" className="rounded-md bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700">Create an account</Link></section>
     </Container>
   </PublicShell>;

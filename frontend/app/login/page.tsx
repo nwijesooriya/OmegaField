@@ -34,10 +34,10 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await login({ identifier, password });
+      const signedInUser = await login({ identifier, password });
       setSuccess(true);
       setTimeout(() => {
-        router.push("/profile");
+        router.replace(signedInUser.mustChangePassword ? "/change-password" : "/profile");
       }, 500);
     } catch (err: unknown) {
       const message = isAxiosError<{ error?: string; message?: string }>(err)

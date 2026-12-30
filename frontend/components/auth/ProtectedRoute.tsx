@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../../hooks/useAuth";
 import { Role } from "../../types/auth";
 
@@ -13,16 +13,19 @@ interface ProtectedRouteProps {
 export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!loading) {
       if (!user) {
-        router.push("/login");
+        router.replace("/login");
+      } else if (user.mustChangePassword && pathname !== "/change-password") {
+        router.replace("/change-password");
       } else if (allowedRoles && !allowedRoles.includes(user.role)) {
-        router.push("/unauthorized");
+        router.replace("/unauthorized");
       }
     }
-  }, [user, loading, allowedRoles, router]);
+  }, [user, loading, allowedRoles, pathname, router]);
 
   if (loading) {
     return (
@@ -33,6 +36,7 @@ export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (!user) return null;
+  if (user.mustChangePassword && pathname !== "/change-password") return null;
 
   if (allowedRoles && !allowedRoles.includes(user.role)) return null;
 
