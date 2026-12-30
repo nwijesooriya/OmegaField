@@ -42,9 +42,9 @@ export function Header() {
 
   return <header className="relative z-30 border-b border-slate-200 bg-white">
     <Container className="flex min-h-20 items-center justify-between gap-4 py-3">
-      <Link href="/" aria-label="OmegaField home" className="flex shrink-0 items-center gap-3">
+      <Link href="/" aria-label="Fieldline Sports home" className="flex shrink-0 items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-slate-950 via-red-700 to-amber-500 text-sm font-bold text-white">OF</span>
-        <span><span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">Sports news</span><span className="block text-lg font-bold tracking-tight">OmegaField</span></span>
+        <span><span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">Sports news</span><span className="block text-lg font-bold tracking-tight">Fieldline Sports</span></span>
       </Link>
       <div className="hidden xl:block"><Navbar /></div>
       <div className="flex items-center gap-2">

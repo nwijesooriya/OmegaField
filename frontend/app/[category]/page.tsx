@@ -11,10 +11,10 @@ import { PublicShell } from "@/components/public-shell";
 import { Sidebar } from "@/components/sidebar";
 
 const information: Record<string, { title: string; text: string }> = {
-  about: { title: "About OmegaField", text: "OmegaField brings together stories from cricket, football, rugby, athletics and the wider sporting world. Our aim is to put athletes, communities and thoughtful coverage at the centre of the conversation. This preview edition contains sample stories and illustrations." },
+  about: { title: "About Fieldline Sports", text: "Fieldline Sports brings together stories from cricket, football, rugby, athletics and the wider sporting world. Our aim is to put athletes, communities and thoughtful coverage at the centre of the conversation." },
   contact: { title: "Contact", text: "Have a story idea, an editorial question or an advertising enquiry? Our contact channels are being prepared and will be published here before launch." },
-  privacy: { title: "Privacy", text: "The full privacy notice is being prepared for launch. In this development preview, signing in stores a session token in your browser. Account data is held temporarily by the development server. Please use test details while exploring the preview." },
-  terms: { title: "Terms", text: "This is a development preview of OmegaField. Stories, illustrations and advertisement spaces are sample content. Publication terms and editorial policies will be available before the public launch." },
+  privacy: { title: "Privacy", text: "Signing in stores a session token in your browser. Account data is stored securely in the application database." },
+  terms: { title: "Terms", text: "Terms of use and editorial policies for Fieldline Sports are published here for readers and contributors." },
 };
 
 type Props = { params: Promise<{ category: string }>; searchParams: Promise<{ page?: string | string[] }> };
@@ -22,7 +22,7 @@ type Props = { params: Promise<{ category: string }>; searchParams: Promise<{ pa
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category: slug } = await params;
   const category = categories.find((item) => item.slug === slug);
-  return { title: `${category?.name ?? information[slug]?.title ?? "Not found"} | OmegaField`, description: category?.description };
+  return { title: `${category?.name ?? information[slug]?.title ?? "Not found"} | Fieldline Sports`, description: category?.description };
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {

@@ -117,7 +117,7 @@ export default function LoginPage() {
 
           <div className="pt-2">
             <PrimaryButton type="submit" isLoading={loading}>
-              Login to OmegaField
+              Login to Fieldline Sports
             </PrimaryButton>
           </div>
         </form>

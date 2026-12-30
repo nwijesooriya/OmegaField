@@ -4,12 +4,13 @@ import { PublicShell } from "@/components/public-shell";
 import { CategorySection } from "@/components/category-section";
 import { AdvertisementSlot } from "@/components/advertisement-slot";
 import { categories, categoryFor, formatDate } from "@/lib/categories";
-import { advertisementFor } from "@/lib/mock-ads";
 import { getPublishedArticles } from "@/lib/news";
 import { buildHeroSlots } from "@/lib/hero-layouts";
+import { getActiveAdvertisements } from "@/lib/api";
 
 export default async function Home() {
   const articles = await getPublishedArticles();
+  const [homepageAdvertisement] = await getActiveAdvertisements("homepage-banner");
   const featured = [...articles.filter((article) => article.featured), ...articles.filter((article) => !article.featured)];
   const lead = featured[0];
   const heroArticles = lead ? [lead, ...categories
@@ -25,7 +26,7 @@ export default async function Home() {
     <Container className="py-7 lg:py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-slate-300 pb-5">
         <div><p className="mb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-red-700">The sports desk</p><h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Every sport. Every story.</h1></div>
-        <p className="text-xs text-slate-500">{process.env.NEWS_DATA_SOURCE !== "api" ? "Preview edition · Sample stories" : "Latest coverage"}{articles[0] ? " · " + formatDate(articles[0].publishedDate) : ""}</p>
+        <p className="text-xs text-slate-500">{"Latest coverage"}{articles[0] ? " · " + formatDate(articles[0].publishedDate) : ""}</p>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[160px_minmax(0,1fr)_260px]">
         <aside className="hidden space-y-8 xl:block">
@@ -42,9 +43,9 @@ export default async function Home() {
         </div>
         <Sidebar trendingArticles={articles.slice(0, 5)} mostReadArticles={featured.slice(4, 7)} />
       </div>
-      <div className="mt-9"><AdvertisementSlot advertisement={advertisementFor("homepage-banner")} /></div>
+      <div className="mt-9"><AdvertisementSlot advertisement={homepageAdvertisement} /></div>
       <div className="mt-9 space-y-9">{categories.map((category) => <CategorySection key={category.slug} category={category} articles={articles} />)}</div>
-      <section className="mt-9 flex flex-wrap items-center justify-between gap-4 border-y border-slate-300 py-6"><div><h2 className="font-bold">Stay close to the stories you love.</h2><p className="mt-1 text-sm text-slate-600">Join the OmegaField community.</p></div><Link href="/register" className="rounded-md bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700">Create an account</Link></section>
+      <section className="mt-9 flex flex-wrap items-center justify-between gap-4 border-y border-slate-300 py-6"><div><h2 className="font-bold">Stay close to the stories you love.</h2><p className="mt-1 text-sm text-slate-600">Join the Fieldline Sports community.</p></div><Link href="/register" className="rounded-md bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700">Create an account</Link></section>
     </Container>
   </PublicShell>;
 }
