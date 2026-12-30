@@ -7,7 +7,8 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "check": "tsc -p tsconfig.json --noEmit"
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test src/data/articles.test.ts src/controllers/admin-articles.controller.test.ts src/utils/image-display.test.ts"
   },
   "keywords": [],
   "author": "",
@@ -19,14 +20,18 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "mongodb": "^7.10.1"
+    "mongodb": "^7.10.1",
+    "multer": "^2.5.0",
+    "sanitize-html": "^2.19.0"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.1",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
     "@types/node": "^24.0.12",
+    "@types/sanitize-html": "^2.16.2",
     "tsx": "^4.20.3",
     "typescript": "^5.8.3"
   }
