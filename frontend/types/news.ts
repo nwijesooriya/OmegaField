@@ -39,3 +39,8 @@ export interface CategoriesApiResponse {
   data: string[];
   total: number;
 }
+
+export interface AdvertisementsApiResponse {
+  data: Advertisement[];
+  total: number;
+}
