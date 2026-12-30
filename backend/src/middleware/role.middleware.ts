@@ -1,10 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 
-export const authorizeRoles = (...allowedRoles: string[]) => {
+export const authorizeRoles = (...allowedRoles: Array<"ADMIN" | "USER">) => {
   return (req: Request, res: Response, next: NextFunction): void => {
-    // req.user should be populated by authMiddleware
-    const user = (req as any).user;
-
+    const user = req.user;
     if (!user) {
       res.status(401).json({ error: "Unauthorized: No user found" });
       return;
