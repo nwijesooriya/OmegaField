@@ -1,4 +1,4 @@
-# OmegaField Phase 1 development report
+# Fieldline Sports development report
 
 ## Project audit
 
@@ -36,7 +36,7 @@ Example article: `/news/sri-lanka-prepares-for-a-testing-tour-with-a-renewed-foc
 
 ## Reused components and files
 
-Existing Header, Navbar, Footer, Container, HeroGrid, FeaturedCard, NewsCard, Sidebar and SectionTitle components; `lib/hero-layouts.ts`, `lib/mock-news.ts`, `lib/api.ts`, existing news/auth types, AuthProvider, auth services/hooks, existing Login/Signup UI and auth layouts/inputs/buttons. No duplicate auth form or parallel navigation implementation was introduced.
+Existing Header, Navbar, Footer, Container, HeroGrid, FeaturedCard, NewsCard, Sidebar and SectionTitle components; `lib/hero-layouts.ts`, `lib/api.ts`, existing news/auth types, AuthProvider, auth services/hooks, existing Login/Signup UI and auth layouts/inputs/buttons. No duplicate auth form or parallel navigation implementation was introduced.
 
 ## New files
 
@@ -50,7 +50,6 @@ Existing Header, Navbar, Footer, Container, HeroGrid, FeaturedCard, NewsCard, Si
 - `frontend/components/public-shell.tsx`
 - `frontend/components/trending-bar.tsx`
 - `frontend/lib/categories.ts`
-- `frontend/lib/mock-ads.ts`
 - `frontend/lib/news.ts`
 
 ## Modified files
@@ -78,7 +77,6 @@ Existing Header, Navbar, Footer, Container, HeroGrid, FeaturedCard, NewsCard, Si
 - `frontend/eslint.config.mjs`
 - `frontend/lib/api.ts`
 - `frontend/lib/hero-layouts.ts`
-- `frontend/lib/mock-news.ts`
 - `frontend/lib/utils.ts`
 - `frontend/services/auth.service.ts`
 - `frontend/types/auth.ts`
@@ -90,7 +88,7 @@ Deleted files: NONE. Sidebar presentation was refined to headlines, editorial pi
 
 No backend files or endpoints changed. No MongoDB connection was introduced.
 
-Public pages use a centralized catalogue of 20 sample stories and local stadium illustrations. Set `NEWS_DATA_SOURCE=api` to use the existing mock-news API with the existing local fallback. Advertisement content, informational/policy pages, social channels and sharing are preview placeholders. No ad management backend, live scores, advanced analytics, comments or subscription features were added.
+Public pages load published articles from MongoDB through the Express API. Without database records, pages show empty states rather than invented content. Advertisements are loaded from active, scheduled MongoDB records. Informational/policy pages and sharing remain static or preview functionality until their dedicated content is implemented.
 
 Existing auth is functional against the in-memory Express backend. Users reset when it restarts; dashboard statistics remain placeholders. The existing registration form collects gender/date of birth but does not submit/store them. Password recovery and Remember me remain unconnected.
 
@@ -118,4 +116,4 @@ Safe to commit the intended Phase 1 source and documentation changes: checks pas
 
 No commit or push was made. User approval is required before committing.
 
-Suggested commit message: `feat: build OmegaField Phase 1 sports news experience`
+Suggested commit message: `feat: build Fieldline Sports news experience`

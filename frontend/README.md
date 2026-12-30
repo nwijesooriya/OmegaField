@@ -1,4 +1,4 @@
-# OmegaField frontend
+# Fieldline Sports frontend
 
 Next.js App Router, TypeScript and Tailwind CSS. Routes live in `app/` (this checkout does not use a `src/` directory).
 
@@ -15,13 +15,13 @@ Restart Next.js after changing environment variables.
 
 ## Phase 1 data
 
-Public pages default to the centralized sample catalogue in `lib/mock-news.ts`, including locally generated stadium illustrations. This is a preview edition; sample stories are not verified reporting.
+Public news, categories and advertisements are loaded from MongoDB through the Express API. Without database records, public pages show deliberate empty states rather than invented content.
 
-`lib/news.ts` supplies the same catalogue to the homepage, categories, articles and search. Set `NEWS_DATA_SOURCE=api` to opt into the existing Express `/api/news` endpoint; the existing local fallback remains available when the backend cannot be reached. News API and auth requests share `NEXT_PUBLIC_API_URL`; server news requests can override it with `BACKEND_API_URL`.
+`lib/news.ts` loads published articles from the Express `/api/news` endpoint for the homepage, categories, articles and search. News API and auth requests share `NEXT_PUBLIC_API_URL`; server news requests can override it with `BACKEND_API_URL`.
 
 Existing article fields are preserved for backend compatibility. `lib/categories.ts` supplies the five Phase 1 categories and stable article URLs. Articles with legacy categories such as Opinion or School Sports appear under Other Sports. An API-provided `slug` takes precedence; otherwise URLs derive from title and ID.
 
-Advertisement examples live in `lib/mock-ads.ts`. Their types support image, target URL, placement, active state and optional schedule. No advertising delivery, analytics or database system is implemented.
+Advertisements are loaded from MongoDB through `/api/advertisements/active`, with placement and date-window filtering enforced by the backend.
 
 ## Routes and components
 
