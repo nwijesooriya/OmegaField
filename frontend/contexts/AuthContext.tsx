@@ -1,22 +1,32 @@
 "use client";
 
 import React, { createContext, useState, useEffect, ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { User, LoginRequest, SignupRequest } from "../types/auth";
 import { authService } from "../services/auth.service";
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (data: LoginRequest) => Promise<void>;
+  login: (data: LoginRequest) => Promise<User>;
   signup: (data: SignupRequest) => Promise<void>;
+  changePassword: (data: { currentPassword: string; newPassword: string; confirmPassword: string }) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (!loading && user?.mustChangePassword && pathname !== "/change-password") {
+      router.replace("/change-password");
+    }
+  }, [loading, pathname, router, user]);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -40,10 +50,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const response = await authService.login(data);
     localStorage.setItem("token", response.token);
     setUser(response.user);
+    return response.user;
   };
 
   const signup = async (data: SignupRequest) => {
     await authService.signup(data);
+  };
+
+  const changePassword = async (data: { currentPassword: string; newPassword: string; confirmPassword: string }) => {
+    const response = await authService.changePassword(data);
+    localStorage.setItem("token", response.token);
+    setUser(response.user);
   };
 
   const logout = async () => {
@@ -58,7 +75,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, changePassword, logout }}>
       {children}
     </AuthContext.Provider>
   );

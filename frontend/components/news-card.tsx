@@ -3,6 +3,7 @@ import Link from "next/link";
 import { articleHref, categoryFor, formatDate } from "@/lib/categories";
 
 import { cn } from "@/lib/utils";
+import { imageAspectRatioStyle, imageFitClass } from "@/lib/image-display";
 import type { NewsArticle } from "@/types/news";
 
 type NewsCardProps = {
@@ -19,12 +20,12 @@ export function NewsCard({ article, className }: NewsCardProps) {
         className,
       )}
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-slate-200">
+      <div className="relative overflow-hidden bg-slate-200" style={{ aspectRatio: imageAspectRatioStyle(article.imageAspectRatio, "16:10") }}>
         <Image
           src={article.image}
           alt={article.title}
           fill
-          className="object-cover transition duration-700 group-hover:scale-105"
+          className={cn(imageFitClass(article.imageFit), "transition duration-700 group-hover:scale-105")}
           sizes="(max-width: 768px) 100vw, 33vw"
           unoptimized
         />

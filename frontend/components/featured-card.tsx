@@ -3,6 +3,7 @@ import Link from "next/link";
 import { articleHref, categoryFor, formatDate } from "@/lib/categories";
 
 import { cn } from "@/lib/utils";
+import { imageAspectRatioStyle, imageFitClass } from "@/lib/image-display";
 import type { NewsArticle } from "@/types/news";
 
 export type HeroCardVariant = "featured" | "stacked" | "compact";
@@ -42,6 +43,7 @@ export function FeaturedCard({ article, variant = "stacked", className }: Featur
         styles.wrapper,
         className,
       )}
+      style={{ aspectRatio: imageAspectRatioStyle(article.imageAspectRatio, variant === "featured" ? "16:9" : "16:10") }}
     >
       <div className="absolute inset-0">
         <Image
@@ -49,7 +51,7 @@ export function FeaturedCard({ article, variant = "stacked", className }: Featur
           alt={article.title}
           fill
           preload={variant === "featured"}
-          className="object-cover transition duration-700 group-hover:scale-105"
+          className={cn(imageFitClass(article.imageFit), "transition duration-700 group-hover:scale-105")}
           sizes="(max-width: 1280px) 100vw, 50vw"
           unoptimized
         />
