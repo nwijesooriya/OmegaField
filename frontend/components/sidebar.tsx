@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { articleHref, categoryFor } from "@/lib/categories";
-import { advertisementFor } from "@/lib/mock-ads";
-import type { NewsArticle, AdPlacement } from "@/types/news";
+import type { Advertisement, NewsArticle, AdPlacement } from "@/types/news";
 import { cn } from "@/lib/utils";
 import { AdvertisementSlot } from "./advertisement-slot";
 
-export function Sidebar({ trendingArticles, mostReadArticles = [], className, placement = "homepage-sidebar" }: {
-  trendingArticles: NewsArticle[]; mostReadArticles?: NewsArticle[]; className?: string; placement?: AdPlacement;
+export function Sidebar({ trendingArticles, mostReadArticles = [], className, advertisement }: {
+  trendingArticles: NewsArticle[]; mostReadArticles?: NewsArticle[]; className?: string; placement?: AdPlacement; advertisement?: Advertisement;
 }) {
   return <aside className={cn("space-y-6", className)}>
     {[{ title: "Top Headlines", articles: trendingArticles }, { title: "Editor's Picks", articles: mostReadArticles }].filter((section) => section.articles.length).map((section) =>
@@ -22,6 +21,6 @@ export function Sidebar({ trendingArticles, mostReadArticles = [], className, pl
         </ol>
       </section>
     )}
-    <AdvertisementSlot advertisement={advertisementFor(placement)} />
+    <AdvertisementSlot advertisement={advertisement} />
   </aside>;
 }

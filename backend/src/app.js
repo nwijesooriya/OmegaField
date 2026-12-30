@@ -15,7 +15,7 @@ function createApp() {
 
   app.get("/api", (req, res) => {
     res.status(200).json({
-      message: "OmegaField API is running.",
+      message: "Fieldline Sports API is running.",
       status: "ok",
     });
   });

@@ -13,7 +13,7 @@ export interface UserDocument {
   role: "ADMIN" | "USER";
 }
 
-function usersCollection() {
+export function usersCollection() {
   return mongoClient.db().collection<UserDocument>("users");
 }
 

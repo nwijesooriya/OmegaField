@@ -2,16 +2,22 @@ import { createApp } from "./app";
 import { connectToDatabase, mongoClient } from "./config/database";
 import { env } from "./config/env";
 import { initializeUsers } from "./data/users";
+import { initializeCategories } from "./data/categories";
+import { initializeArticles } from "./data/articles";
+import { initializeAdvertisements } from "./data/advertisements";
 
 async function startServer(): Promise<void> {
   try {
     await connectToDatabase();
     await initializeUsers();
+    await initializeCategories();
+    await initializeArticles();
+    await initializeAdvertisements();
     console.log("MongoDB connected successfully.");
 
     const app = createApp();
     app.listen(env.port, () => {
-      console.log(`OmegaField backend listening on port ${env.port}`);
+      console.log(`Fieldline Sports backend listening on port ${env.port}`);
     });
   } catch (error) {
     try {

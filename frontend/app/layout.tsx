@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OmegaField Sports News",
-  description: "The stories behind the sport. Cricket, football, rugby, athletics and more from OmegaField.",
+  title: "Fieldline Sports",
+  description: "The stories behind the sport. Cricket, football, rugby, athletics and more from Fieldline Sports.",
 };
 
 export default function RootLayout({

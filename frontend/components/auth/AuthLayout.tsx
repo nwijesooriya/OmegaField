@@ -26,7 +26,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           <div className="absolute inset-0 bg-gradient-to-t from-blue-900 via-blue-900/60 to-transparent"></div>
           
           <div className="absolute bottom-0 left-0 p-12 text-white max-w-2xl">
-            <h2 className="text-4xl font-bold mb-4 drop-shadow-md">Welcome to OmegaField</h2>
+            <h2 className="text-4xl font-bold mb-4 drop-shadow-md">Welcome to Fieldline Sports</h2>
             <p className="text-xl text-blue-100 drop-shadow-sm">
               Your premium destination for the latest sports news, live scores, and expert analysis. Join the community today.
             </p>
